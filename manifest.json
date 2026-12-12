@@ -1,0 +1,17 @@
+{
+  "name": "Thông Tin Xuất Hóa Đơn",
+  "short_name": "Hóa Đơn",
+  "description": "Tra cứu và đưa nhanh thông tin xuất hóa đơn công ty khi đi ăn",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

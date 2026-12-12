@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Thông Tin Xuất Hóa Đơn</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&family=Varela+Round&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+        </div>
+        <div class="topbar-title-group">
+          <h1 id="appTitle">Thông Tin Xuất Hóa Đơn</h1>
+          <p id="syncStatus" class="sync-status">Đang tải từ Google Sheet...</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="refreshBtn" class="icon-btn" type="button" title="Tải lại từ Google Sheet" aria-label="Tải lại dữ liệu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+        </button>
+        <a id="editSheetBtn" class="icon-btn hidden" href="#" target="_blank" rel="noopener noreferrer" title="Mở Google Sheet để thêm/sửa" aria-label="Mở Google Sheet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+        </a>
+        <button id="themeBtn" class="icon-btn" type="button" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện">
+          <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Demo Notice Banner -->
+    <div id="demoBanner" class="demo-banner hidden">
+      <span>Đang hiển thị <strong>dữ liệu mẫu</strong>. Dán link CSV Google Sheet vào <code>config.js</code> để đồng bộ dữ liệu thật của bạn.</span>
+    </div>
+
+    <!-- Searchable Company Selector (Option Dropdown) -->
+    <div class="selector-wrap" id="selectorWrap">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="text"
+          placeholder="Tìm hoặc chọn công ty (tên, MST)..."
+          autocomplete="off"
+          role="combobox"
+          aria-expanded="false"
+          aria-controls="companyOptions"
+          aria-autocomplete="list"
+        />
+        <button id="clearSearchBtn" class="clear-search-btn hidden" type="button" aria-label="Xóa tìm kiếm">✕</button>
+        <button id="toggleOptionsBtn" class="toggle-options-btn" type="button" aria-label="Mở danh sách công ty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+      </div>
+      <div id="companyOptions" class="options-dropdown hidden" role="listbox"></div>
+    </div>
+
+    <!-- Single Active Company Card -->
+    <main id="companyStage" class="company-stage" aria-live="polite"></main>
+
+    <!-- Empty / Loading State -->
+    <div id="emptyState" class="empty-state hidden">
+      <p id="emptyStateText">Chưa có dữ liệu công ty.</p>
+    </div>
+  </div>
+
+  <!-- Fullscreen Show Card Modal -->
+  <div id="showCardModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="showCardTitle">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="show-card">
+      <div class="show-card-header">
+        <span id="showCardTitle" class="show-card-badge">Thông tin xuất hóa đơn</span>
+        <button id="closeShowCardBtn" class="close-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div id="showCardBody" class="show-card-body"></div>
+      <div class="show-card-footer">
+        <button id="showCardCopyAllBtn" class="btn btn-primary btn-block" type="button">Copy toàn bộ thông tin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Modal -->
+  <div id="qrModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="qrCompanyName">
+    <div class="modal-backdrop" data-close-qr></div>
+    <div class="qr-card">
+      <div class="show-card-header">
+        <span class="show-card-badge">Quét mã lấy thông tin</span>
+        <button id="closeQrBtn" class="close-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <h2 id="qrCompanyName" class="qr-company-name"></h2>
+      <div id="qrContainer" class="qr-container"></div>
+      <p class="qr-hint">Đưa mã QR này cho nhân viên thu ngân quét để lấy nhanh Tên công ty, MST, Địa chỉ, Email và SĐT.</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="qr.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
